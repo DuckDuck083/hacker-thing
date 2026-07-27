@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050b12">
+  <title>VOID//RUNNER — Fictional Hacker Sim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar glass">
+      <button class="brand" data-view="dashboard" aria-label="Open dashboard">
+        <span class="brand-mark">V//R</span>
+        <span><b>VOID</b><em>RUNNER</em></span>
+      </button>
+      <div class="player-strip">
+        <div class="level-ring"><span id="level">1</span></div>
+        <div class="player-meta">
+          <strong id="alias">ghost_01</strong>
+          <div class="xp-track"><i id="xpBar"></i></div>
+          <small><span id="xp">0</span> / <span id="xpNext">100</span> XP</small>
+        </div>
+      </div>
+      <div class="economy">
+        <span class="stat-pill money"><small>CREDITS</small><b>$<span id="money">750</span></b></span>
+        <span class="stat-pill"><small>REP</small><b id="reputation">10</b></span>
+        <span class="online"><i></i> ONLINE</span>
+      </div>
+    </header>
+
+    <aside class="sidebar glass">
+      <nav id="nav">
+        <button class="active" data-view="dashboard"><span>⌂</span> Dashboard</button>
+        <button data-view="contracts"><span>◈</span> Contracts <i id="contractBadge">4</i></button>
+        <button data-view="shop"><span>⬡</span> Black Market</button>
+        <button data-view="achievements"><span>◇</span> Achievements</button>
+        <button data-view="history"><span>≡</span> Mission Log</button>
+      </nav>
+      <div class="daily-mini">
+        <small>DAILY PROTOCOL</small>
+        <b id="dailyTitle">Complete 2 contracts</b>
+        <div class="mini-progress"><i id="dailyBar"></i></div>
+        <span><em id="dailyProgress">0 / 2</em><strong>+$300</strong></span>
+      </div>
+      <button id="soundToggle" class="sound-btn" aria-label="Toggle sound">◖)) <span>SOUND ON</span></button>
+      <button id="tutorialReplay" class="sound-btn tutorial-replay">? <span>REPLAY TUTORIAL</span></button>
+    </aside>
+
+    <main>
+      <section id="dashboard" class="view active">
+        <div class="welcome">
+          <div>
+            <p class="eyebrow">SECURE NODE // <span>CHICAGO-07</span></p>
+            <h1>Welcome back, <span id="welcomeAlias">ghost_01</span>.</h1>
+            <p>The grid is restless tonight. Pick a contract, keep your trace cold, and get paid.</p>
+          </div>
+          <button class="primary pulse" data-view="contracts">BROWSE CONTRACTS <span>→</span></button>
+        </div>
+
+        <div class="dash-grid">
+          <article class="panel threat-panel">
+            <div class="panel-head"><span>NETWORK TRACE</span><small id="traceStatus">CLEAN</small></div>
+            <div class="trace-visual">
+              <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"/><circle id="globalTraceRing" cx="60" cy="60" r="50"/></svg>
+              <div><b><span id="globalTrace">0</span>%</b><small>TRACE LEVEL</small></div>
+            </div>
+            <p>Keep a low profile. Failed operations increase global surveillance.</p>
+          </article>
+
+          <article class="panel quick-contract">
+            <div class="panel-head"><span>RECOMMENDED CONTRACT</span><small>LIVE</small></div>
+            <div id="recommendedContract"></div>
+          </article>
+
+          <article class="panel stats-panel">
+            <div class="panel-head"><span>OPERATOR STATS</span></div>
+            <div class="stat-grid">
+              <div><small>CONTRACTS</small><b id="statCompleted">0</b></div>
+              <div><small>SUCCESS RATE</small><b id="statRate">—</b></div>
+              <div><small>TOTAL EARNED</small><b>$<span id="statEarned">0</span></b></div>
+              <div><small>BEST STREAK</small><b id="statStreak">0</b></div>
+            </div>
+          </article>
+
+          <article class="panel activity-panel">
+            <div class="panel-head"><span>INTEL FEED</span><small>ENCRYPTED</small></div>
+            <div id="intelFeed" class="feed"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="contracts" class="view">
+        <div class="section-title">
+          <div><p class="eyebrow">DARKNET // JOB EXCHANGE</p><h2>Contract Board</h2><p>Choose carefully. The grid remembers every failure.</p></div>
+          <div class="filter-row" id="contractFilters">
+            <button class="active" data-filter="all">All</button>
+            <button data-filter="easy">Low Risk</button>
+            <button data-filter="medium">Standard</button>
+            <button data-filter="hard">High Risk</button>
+          </div>
+        </div>
+        <div id="contractGrid" class="contract-grid"></div>
+      </section>
+
+      <section id="shop" class="view">
+        <div class="section-title">
+          <div><p class="eyebrow">UNMARKED HARDWARE // NO REFUNDS</p><h2>Black Market</h2><p>Upgrade your rig. Own the network.</p></div>
+          <div class="wallet">AVAILABLE <b>$<span id="shopMoney">750</span></b></div>
+        </div>
+        <div id="upgradeGrid" class="upgrade-grid"></div>
+      </section>
+
+      <section id="achievements" class="view">
+        <div class="section-title"><div><p class="eyebrow">OPERATOR RECORD</p><h2>Achievements</h2><p>Milestones that survive the signal.</p></div></div>
+        <div id="achievementGrid" class="achievement-grid"></div>
+      </section>
+
+      <section id="history" class="view">
+        <div class="section-title"><div><p class="eyebrow">ENCRYPTED ARCHIVE</p><h2>Mission Log</h2><p>Your wins, losses, and close calls.</p></div></div>
+        <div class="panel log-panel"><div id="historyList"></div></div>
+      </section>
+
+      <section id="mission" class="view mission-view">
+        <div class="mission-top">
+          <button id="abortBtn" class="ghost-btn">← ABORT</button>
+          <div><p class="eyebrow">ACTIVE OPERATION</p><h2 id="missionTitle">Operation</h2></div>
+          <div class="timer" id="timer">01:30</div>
+        </div>
+        <div class="mission-grid">
+          <article class="terminal-wrap panel">
+            <div class="terminal-bar"><span><i></i><i></i><i></i></span><b>root@voidrunner: ~/ops</b><small>SECURE SHELL</small></div>
+            <div id="terminalOutput" class="terminal-output" aria-live="polite"></div>
+            <form id="terminalForm" class="terminal-input-row">
+              <label for="terminalInput">root@void:~$</label>
+              <input id="terminalInput" autocomplete="off" spellcheck="false" placeholder="enter command…" aria-label="Terminal command">
+            </form>
+          </article>
+          <aside class="mission-side">
+            <article class="panel objective-card">
+              <div class="panel-head"><span>OBJECTIVES</span><small id="objectiveCount">0/0</small></div>
+              <div id="objectiveList"></div>
+            </article>
+            <article class="panel mission-trace">
+              <div class="panel-head"><span>TRACE DETECTION</span><b id="missionTraceText">0%</b></div>
+              <div class="danger-track"><i id="missionTraceBar"></i></div>
+              <small id="traceHint">Connection is masked.</small>
+            </article>
+            <article class="panel command-card">
+              <div class="panel-head"><span>QUICK COMMANDS</span></div>
+              <div id="commandButtons"></div>
+            </article>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal" aria-hidden="true">
+    <div class="modal-card panel">
+      <div id="modalIcon" class="modal-icon">✓</div>
+      <p class="eyebrow" id="modalKicker">CONTRACT COMPLETE</p>
+      <h2 id="modalTitle">Clean extraction.</h2>
+      <p id="modalText"></p>
+      <div id="modalRewards" class="reward-row"></div>
+      <button id="modalButton" class="primary">RETURN TO BOARD</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="tutorialOverlay" class="tutorial-overlay" aria-hidden="true">
+    <div class="tutorial-shade"></div>
+    <div id="tutorialCard" class="tutorial-card panel" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+      <div class="tutorial-progress"><i id="tutorialProgress"></i></div>
+      <div class="tutorial-step"><span id="tutorialStep">1 / 14</span><button id="tutorialSkip">SKIP TUTORIAL</button></div>
+      <div id="tutorialGlyph" class="tutorial-glyph">V//R</div>
+      <p class="eyebrow" id="tutorialKicker">WELCOME, OPERATOR</p>
+      <h2 id="tutorialTitle">Your first night on the grid.</h2>
+      <p id="tutorialText"></p>
+      <div class="tutorial-actions">
+        <button id="tutorialBack" class="ghost-btn">← BACK</button>
+        <button id="tutorialNext" class="primary">NEXT <span>→</span></button>
+      </div>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
